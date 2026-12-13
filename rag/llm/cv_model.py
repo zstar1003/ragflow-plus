@@ -155,10 +155,13 @@ class GptV4(Base):
                 if "text" in c:
                     c["type"] = "text"
 
+        model_name, token_limit = self.model_name, {"max_tokens": max_tokens}
+        if model_name == "gpt-4-vision-preview":
+            model_name, token_limit = "gpt-6-luna", {"max_completion_tokens": max(max_tokens, 2000)}
         res = self.client.chat.completions.create(
-            model=self.model_name,
+            model=model_name,
             messages=prompt,
-            max_tokens=max_tokens,
+            **token_limit,
         )
         return res.choices[0].message.content.strip(), res.usage.total_tokens
 
